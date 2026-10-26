@@ -1,0 +1,13 @@
+# Hidden Secrets
+.env
+
+# Python Virtual Environment
+.venv/
+__pycache__/
+
+# Flask Uploads/Outputs
+uploads/
+
+# Mac/Windows System Files
+.DS_Store
+Thumbs.db

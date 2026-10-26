@@ -1,0 +1,122 @@
+:root {
+    --primary-blue: #003366;
+    --accent-gold: #FFC72C;
+    --bg-light: #f4f7f9;
+    --text-dark: #333;
+    --card-bg: #ffffff;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--bg-light);
+    color: var(--text-dark);
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.container {
+    background-color: var(--card-bg);
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+    max-width: 500px;
+    width: 100%;
+    text-align: center;
+    border-top: 5px solid var(--primary-blue);
+}
+
+h1 {
+    color: var(--primary-blue);
+    margin-top: 0;
+    font-size: 24px;
+}
+
+p {
+    color: #666;
+    line-height: 1.5;
+    margin-bottom: 30px;
+}
+
+.upload-box {
+    border: 2px dashed #cbd5e1;
+    padding: 30px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    background-color: #f8fafc;
+    transition: border-color 0.3s;
+}
+
+.upload-box:hover {
+    border-color: var(--primary-blue);
+}
+
+input[type="file"] {
+    width: 100%;
+    margin-top: 10px;
+}
+
+.btn {
+    background-color: var(--primary-blue);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    font-size: 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background-color 0.3s, transform 0.1s;
+    width: 100%;
+}
+
+.btn:hover {
+    background-color: #002244;
+}
+
+.btn:active {
+    transform: scale(0.98);
+}
+
+.btn-secondary {
+    background-color: var(--accent-gold);
+    color: var(--text-dark);
+    text-decoration: none;
+    display: inline-block;
+    margin-top: 20px;
+}
+
+.btn-secondary:hover {
+    background-color: #e6b327;
+    
+}
+.file-note {
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 12px;
+    margin-bottom: 0;
+    font-style: italic;
+}
+
+.spinner {
+    display: none; /* Hidden by default */
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(255,255,255,0.3);
+    border-radius: 50%;
+    border-top-color: white;
+    animation: spin 1s ease-in-out infinite;
+    margin-right: 10px;
+    vertical-align: middle;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Modifier class applied via JS when submitting */
+.btn.loading .spinner {
+    display: inline-block;
+}

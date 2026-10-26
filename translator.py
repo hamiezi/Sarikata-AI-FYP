@@ -1,0 +1,113 @@
+import os
+import re
+import time
+from dotenv import load_dotenv
+from google import genai
+from google.genai import types
+
+load_dotenv()
+
+
+client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+
+def parse_vtt(vtt_path):
+    with open(vtt_path, 'r', encoding='utf-8') as f:
+        content = f.read()
+
+    cue_pattern = re.compile(
+        r'(\d{2}:\d{2}\.\d{3}\s*-->\s*\d{2}:\d{2}\.\d{3}|\d{2}:\d{2}:\d{2}\.\d{3}\s*-->\s*\d{2}:\d{2}:\d{2}\.\d{3})\n(.*?)(?=\n\n|\Z)',
+        re.DOTALL
+    )
+
+    cues = []
+    for match in cue_pattern.finditer(content):
+        timestamp = match.group(1).strip()
+        text = match.group(2).strip()
+        if text:
+            cues.append({'timestamp': timestamp, 'text': text})
+    return cues
+
+def translate_lyrics_gemini(cues, target_lang="Bahasa Melayu Malaysia (Standard)"):
+    lines = [f"{i+1}. {cue['text']}" for i, cue in enumerate(cues)]
+    lyrics_block = "\n".join(lines)
+
+    system_instruction = (
+        "You are an expert song lyricist. Your target language is strictly Standard Malaysian Malay. "
+        "Do NOT use Indonesian vocabulary. Translate according to Peter Low's Pentathlon Approach: "
+        "1. Kebolehan nyanyian (matches vocal flow) "
+        "2. Kesetiaan makna (preserves emotional intent without changing the core subject) "
+        "3. Keaslian bahasa (natural Malaysian phrasing) "
+        "4. Irama dan ritma (matches syllable cadence) "
+        "5. Penyegerakan rima (preserves rhyme schemes where possible). "
+        "Strict Rule: Return ONLY the numbered translated lines matching the exact count. No other text."
+    )
+
+    prompt = f"Translate the following song lyric lines into {target_lang}. Keep the exact same line numbering (1, 2, 3...):\n\n{lyrics_block}"
+
+    max_retries = 4
+    base_delay = 2 
+    
+    for attempt in range(max_retries):
+        try:
+            response = client.models.generate_content(
+                model='gemini-3.5-flash-lite', 
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    system_instruction=system_instruction,
+                    temperature=0.3
+                )
+            )
+            break 
+            
+        except Exception as e:
+            error_msg = str(e)
+            if "503" in error_msg or "UNAVAILABLE" in error_msg:
+                if attempt < max_retries - 1:
+                    sleep_time = base_delay * (2 ** attempt)
+                    print(f"⚠️ Google Server Busy (503). Retrying in {sleep_time} seconds... (Attempt {attempt + 1}/{max_retries})")
+                    time.sleep(sleep_time)
+                else:
+                    print("❌ Max retries reached. The AI model is currently too busy.")
+                    raise e
+            else:
+                raise e 
+
+    raw_output = response.text.strip()
+    
+    translated_lines = {}
+    for line in raw_output.split("\n"):
+        match = re.match(r"^(\d+)[\.\)]\s*(.+)", line.strip())
+        if match:
+            idx = int(match.group(1)) - 1
+            translated_lines[idx] = match.group(2).strip()
+
+    translated_cues = []
+    for i, cue in enumerate(cues):
+        translated_text = translated_lines.get(i, cue['text'])
+        translated_cues.append({
+            'timestamp': cue['timestamp'],
+            'text': translated_text
+        })
+
+    return translated_cues
+
+def save_vtt(cues, output_path):
+    with open(output_path, 'w', encoding='utf-8') as f:
+        f.write("WEBVTT\n\n")
+        for cue in cues:
+            f.write(f"{cue['timestamp']}\n{cue['text']}\n\n")
+    return output_path
+
+def process_translation(original_vtt_path, output_dir, base_filename):
+    # Updated the print statement to match the actual model being used
+    print(f"Translating {original_vtt_path} using Gemini API (Gemini 3.5 Flash Lite)...")
+    cues = parse_vtt(original_vtt_path)
+    
+    if not cues:
+        return None
+
+    translated_cues = translate_lyrics_gemini(cues)
+    translated_vtt_path = os.path.join(output_dir, f"{base_filename}_translated.vtt")
+    save_vtt(translated_cues, translated_vtt_path)
+    
+    return translated_vtt_path

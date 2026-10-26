@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sarikata.AI | Contextual Lyric Translation Engine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #07061a;
+            --bg-soft: #0e0c28;
+            --surface: rgba(255,255,255,0.04);
+            --surface-hover: rgba(255,255,255,0.07);
+            --border: rgba(255,255,255,0.09);
+            --text: #f1f0ff;
+            --muted: #a09fc4;
+            --primary: #7c6cff;
+            --primary-2: #c06bff;
+            --accent: #38e1c4;
+            --grad: linear-gradient(135deg, #7c6cff 0%, #c06bff 55%, #ff7ab8 100%);
+            --radius: 18px;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        h1, h2, h3, .navbar-brand { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+
+        /* Ambient background glow */
+        body::before, body::after {
+            content: ""; position: fixed; z-index: -1; border-radius: 50%; filter: blur(120px); opacity: .35; pointer-events: none;
+        }
+        body::before { width: 520px; height: 520px; background: #5b45ff; top: -140px; left: -120px; }
+        body::after  { width: 480px; height: 480px; background: #ff4fa3; bottom: -160px; right: -120px; opacity: .22; }
+
+        /* Navbar */
+        .navbar {
+            position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center;
+            padding: 14px 48px; background: rgba(7,6,26,.65); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+        }
+        .navbar-brand { font-size: 21px; font-weight: 800; letter-spacing: -.5px; display: flex; align-items: center; gap: 10px; }
+        .logo-mark { width: 32px; height: 32px; border-radius: 10px; background: var(--grad); display: flex; align-items: center; justify-content: center; gap: 2px; box-shadow: 0 6px 20px rgba(124,108,255,.45); }
+        .logo-mark i { display: block; width: 3px; background: #fff; border-radius: 2px; }
+        .logo-mark i:nth-child(1){height:8px} .logo-mark i:nth-child(2){height:16px} .logo-mark i:nth-child(3){height:11px} .logo-mark i:nth-child(4){height:14px}
+        .navbar-brand span.ai { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .nav-links { display: flex; gap: 28px; align-items: center; }
+        .nav-links a { text-decoration: none; color: var(--muted); font-size: 14px; font-weight: 500; transition: color .2s; }
+        .nav-links a:hover { color: #fff; }
+        .btn-cta {
+            background: var(--grad); color: #fff !important; padding: 9px 20px; border-radius: 999px; font-weight: 600 !important;
+            box-shadow: 0 8px 24px rgba(124,108,255,.35); transition: transform .2s, box-shadow .2s;
+        }
+        .btn-cta:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(124,108,255,.5); }
+        .lang-toggle {
+            background: var(--surface); color: var(--text); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px;
+            font-size: 13px; font-weight: 600; cursor: pointer; transition: .2s; font-family: inherit;
+        }
+        .lang-toggle:hover { background: var(--surface-hover); border-color: var(--primary); }
+
+        /* Layout */
+        .section-container { max-width: 1120px; margin: 0 auto; padding: 96px 24px; }
+        .section-header { text-align: center; max-width: 680px; margin: 0 auto 56px; }
+        .eyebrow { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+        .section-header h2 { font-size: 38px; letter-spacing: -1.2px; margin: 0 0 14px; line-height: 1.15; }
+        .section-header p { font-size: 16px; color: var(--muted); margin: 0; }
+
+        /* Hero */
+        .hero { text-align: center; padding: 110px 24px 40px; max-width: 980px; margin: 0 auto; }
+        .badge-proposal {
+            display: inline-flex; align-items: center; gap: 8px; background: rgba(124,108,255,.12); border: 1px solid rgba(124,108,255,.35);
+            color: #cfc8ff; font-size: 12px; font-weight: 700; padding: 6px 16px; border-radius: 999px; margin-bottom: 28px; letter-spacing: .8px;
+        }
+        .badge-proposal::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); animation: pulse 2s infinite; }
+        .hero h1 { font-size: clamp(36px, 6vw, 66px); font-weight: 800; letter-spacing: -2.5px; margin: 0 auto 24px; line-height: 1.06; }
+        .grad-text { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .hero p { font-size: 19px; color: var(--muted); max-width: 660px; margin: 0 auto 38px; }
+        .hero-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+        .btn-ghost { text-decoration: none; color: var(--text); padding: 12px 26px; border-radius: 999px; border: 1px solid var(--border); font-weight: 600; font-size: 15px; background: var(--surface); transition: .2s; }
+        .btn-ghost:hover { background: var(--surface-hover); border-color: var(--primary); }
+        .hero .btn-cta { padding: 13px 30px; font-size: 15px; display: inline-block; text-decoration: none; }
+
+        /* Waveform visual */
+        .wave { display: flex; align-items: center; justify-content: center; gap: 5px; height: 90px; margin: 60px auto 0; max-width: 700px; mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent); }
+        .wave span { width: 4px; border-radius: 4px; background: var(--grad); animation: bounce 1.2s ease-in-out infinite; opacity: .85; }
+        @keyframes bounce { 0%,100% { height: 10%; } 50% { height: 100%; } }
+        @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Cards */
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 22px; }
+        .card {
+            background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 30px;
+            transition: transform .3s, border-color .3s, background .3s; position: relative; overflow: hidden;
+        }
+        .card::before { content: ""; position: absolute; inset: 0; background: radial-gradient(400px circle at var(--x,50%) var(--y,0%), rgba(124,108,255,.14), transparent 45%); opacity: 0; transition: opacity .3s; pointer-events: none; }
+        .card:hover { transform: translateY(-5px); border-color: rgba(124,108,255,.45); background: var(--surface-hover); }
+        .card:hover::before { opacity: 1; }
+        .card-icon { font-size: 26px; background: rgba(124,108,255,.14); border: 1px solid rgba(124,108,255,.25); width: 54px; height: 54px; display: flex; align-items: center; justify-content: center; border-radius: 14px; margin-bottom: 22px; }
+        .card h3 { margin: 0 0 10px; font-size: 20px; letter-spacing: -.4px; }
+        .card p { margin: 0; font-size: 14.5px; color: var(--muted); }
+        .pillar-tag { display: inline-block; background: rgba(56,225,196,.1); border: 1px solid rgba(56,225,196,.3); color: var(--accent); padding: 3px 11px; font-size: 11.5px; font-weight: 700; border-radius: 999px; margin-bottom: 14px; letter-spacing: .5px; }
+        .feature-card { margin-bottom: 26px; background: linear-gradient(135deg, rgba(124,108,255,.14), rgba(255,122,184,.08)); border-color: rgba(124,108,255,.35); padding: 36px; }
+        .feature-card h3 { font-size: 24px; }
+        .feature-card p { font-size: 16px; max-width: 820px; }
+
+        /* Pipeline */
+        .steps-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 22px; position: relative; }
+        .step-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px 24px; position: relative; transition: .3s; }
+        .step-item:hover { transform: translateY(-5px); border-color: rgba(192,107,255,.5); }
+        .step-item h3 { margin: 0 0 8px; font-size: 18px; letter-spacing: -.3px; }
+        .step-item p { margin: 0; font-size: 14px; color: var(--muted); }
+        .step-num { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; background: var(--grad); color: #fff; border-radius: 12px; font-weight: 800; font-size: 15px; margin-bottom: 18px; box-shadow: 0 6px 18px rgba(124,108,255,.4); }
+        @media (min-width: 900px) {
+            .step-item:not(:last-child)::after { content: "→"; position: absolute; right: -19px; top: 50%; transform: translateY(-50%); color: var(--primary); font-size: 20px; font-weight: 700; z-index: 2; }
+        }
+
+        /* Workspace */
+        .upload-section { background: linear-gradient(180deg, transparent, rgba(124,108,255,.06) 40%, transparent); border-top: 1px solid var(--border); }
+        .upload-container {
+            background: rgba(255,255,255,.04); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            padding: 36px; border-radius: 24px; width: 100%; max-width: 560px; margin: 0 auto; text-align: center;
+            border: 1px solid var(--border); box-shadow: 0 30px 80px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.08);
+        }
+        .tab-container { display: flex; background: rgba(0,0,0,.3); padding: 5px; border-radius: 14px; margin-bottom: 26px; gap: 4px; }
+        .tab { flex: 1; padding: 10px 0; text-align: center; cursor: pointer; font-weight: 600; font-size: 14px; color: var(--muted); border-radius: 10px; transition: all .25s; user-select: none; }
+        .tab:hover { color: #fff; }
+        .tab.active { color: #fff; background: var(--grad); box-shadow: 0 6px 18px rgba(124,108,255,.4); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn .35s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        .upload-box { position: relative; border: 2px dashed rgba(255,255,255,.18); padding: 36px 20px; border-radius: 16px; background: rgba(0,0,0,.2); margin-bottom: 22px; transition: all .25s ease; }
+        .upload-box:hover, .upload-box.dragover { border-color: var(--primary); background: rgba(124,108,255,.1); }
+        .upload-box svg { margin-bottom: 12px; }
+        .upload-box label { font-weight: 600; color: var(--text); display: block; }
+        input[type="file"] { margin-top: 16px; font-size: 13px; color: var(--muted); max-width: 100%; }
+        input[type="file"]::file-selector-button { background: var(--surface-hover); color: var(--text); border: 1px solid var(--border); padding: 8px 16px; border-radius: 8px; margin-right: 12px; cursor: pointer; font-weight: 600; font-family: inherit; transition: .2s; }
+        input[type="file"]::file-selector-button:hover { border-color: var(--primary); background: rgba(124,108,255,.2); }
+        input[type="url"] { width: 100%; padding: 13px 16px; margin-top: 16px; background: rgba(0,0,0,.35); color: var(--text); border: 1px solid var(--border); border-radius: 10px; font-size: 14px; font-family: inherit; transition: .2s; }
+        input[type="url"]::placeholder { color: #6d6c93; }
+        input[type="url"]:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(124,108,255,.2); }
+        .file-note { font-size: 13px; color: var(--muted); margin-top: 16px; }
+
+        .btn-submit {
+            background: var(--grad); color: #fff; border: none; padding: 15px 28px; font-size: 16px; border-radius: 12px; font-weight: 700;
+            cursor: pointer; width: 100%; font-family: inherit; display: flex; justify-content: center; align-items: center; gap: 10px;
+            box-shadow: 0 10px 30px rgba(124,108,255,.4); transition: transform .2s, box-shadow .2s, opacity .2s;
+        }
+        .btn-submit:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(124,108,255,.55); }
+        .spinner { display: none; width: 18px; height: 18px; border: 3px solid rgba(255,255,255,.3); border-radius: 50%; border-top-color: #fff; animation: spin 1s linear infinite; }
+        .btn-submit.loading .spinner { display: block; }
+
+        footer { text-align: center; padding: 40px 24px 50px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--border); }
+
+        /* Scroll reveal */
+        .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s ease; }
+        .reveal.visible { opacity: 1; transform: none; }
+
+        @media (max-width: 860px) {
+            .navbar { padding: 12px 18px; }
+            .nav-links a:not(.btn-cta) { display: none; }
+            .section-container { padding: 70px 20px; }
+            .section-header h2 { font-size: 30px; }
+            .upload-container { padding: 24px 18px; }
+        }
+        @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } .reveal { opacity: 1; transform: none; } }
+    </style>
+</head>
+<body>
+
+    <!-- Sticky Navigation -->
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <div class="logo-mark"><i></i><i></i><i></i><i></i></div>
+            <div>Sarikata<span class="ai">.AI</span></div>
+        </div>
+        <div class="nav-links">
+            <button class="lang-toggle" id="langToggle" onclick="toggleLanguage()">🌐 EN / MS</button>
+            <a href="#about" class="lang" data-en="About & Linguistics" data-ms="Latar Belakang">About & Linguistics</a>
+            <a href="#systems" class="lang" data-en="System Stack" data-ms="Senibina Sistem">System Stack</a>
+            <a href="#workflow" class="lang" data-en="Pipeline Workflow" data-ms="Aliran Kerja">Pipeline Workflow</a>
+            <a href="#workspace" class="btn-cta lang" data-en="Launch Engine" data-ms="Lancarkan Sistem">Launch Engine</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero">
+        <span class="badge-proposal lang" data-en="FYP RESEARCH & PROTOTYPE" data-ms="PROTOTAIP PROJEK TAHUN AKHIR (FYP)">FYP RESEARCH & PROTOTYPE</span>
+        <h1><span class="lang" data-en="Technology-Integrated Song Subtitle Generation and" data-ms="Sistem Penjanaan dan Penterjemahan Sarikata Lagu ">Technology-Integrated Song Subtitle Generation and</span> <span class="grad-text lang" data-en="Translation System" data-ms="Berintegrasikan Teknologi">Translation System</span></h1>
+        <p class="lang" data-en="An intelligent pipeline integrating source separation, high-accuracy automatic speech recognition, and constrained Large Language Model translation into Standard Malaysian Malay." data-ms="Sebuah sistem pintar yang mengintegrasikan pengasingan audio, pengecaman pertuturan automatik berketepatan tinggi, dan terjemahan Model Bahasa Besar terkawal ke dalam Bahasa Melayu Standard.">An intelligent pipeline integrating source separation, high-accuracy automatic speech recognition, and constrained Large Language Model translation into Standard Malaysian Malay.</p>
+        <div class="hero-actions">
+            <a href="#workspace" class="btn-cta lang" data-en="Try Prototype Demo" data-ms="Cuba Demo Prototaip">Try Prototype Demo</a>
+            <a href="#workflow" class="btn-ghost lang" data-en="See How It Works" data-ms="Lihat Cara Sistem Berfungsi">See How It Works</a>
+        </div>
+        <div class="wave" aria-hidden="true" id="wave"></div>
+    </header>
+
+    <!-- Section 1: About -->
+    <section id="about" class="section-container">
+        <div class="section-header reveal">
+            <span class="eyebrow lang" data-en="Theory" data-ms="Teori">Theory</span>
+            <h2 class="lang" data-en="Linguistic & Theoretical Background" data-ms="Latar Belakang Linguistik & Teori">Linguistic & Theoretical Background</h2>
+            <p class="lang" data-en="Song translation differs fundamentally from literal prose translation due to musical and phonetic constraints." data-ms="Terjemahan lagu berbeza secara fundamental dari terjemahan teks biasa kerana kekangan muzik dan fonetik.">Song translation differs fundamentally from literal prose translation due to musical and phonetic constraints.</p>
+        </div>
+
+        <div class="card feature-card reveal">
+            <h3 class="lang" data-en="Peter Low’s Pentathlon Approach (2005)" data-ms="Pendekatan Pentathlon Peter Low (2005)">Peter Low’s Pentathlon Approach (2005)</h3>
+            <p class="lang" data-en="Direct word-for-word machine translation damages vocal delivery and rhythm. Our system conditions LLM inference using Low's five balance dimensions to maintain performance feasibility in the target language (Standard Malaysian Malay)." data-ms="Terjemahan mesin secara terus merosakkan penyampaian vokal dan irama. Sistem kami mengawal proses LLM menggunakan lima dimensi Peter Low bagi memastikan lirik terjemahan boleh dinyanyikan secara natural dalam Bahasa Melayu.">Direct word-for-word machine translation damages vocal delivery and rhythm. Our system conditions LLM inference using Low's five balance dimensions to maintain performance feasibility in the target language (Standard Malaysian Malay).</p>
+        </div>
+
+        <div class="grid-3">
+            <div class="card reveal">
+                <span class="pillar-tag lang" data-en="Dimension 1 & 2" data-ms="Dimensi 1 & 2">Dimension 1 & 2</span>
+                <h3 class="lang" data-en="Singability & Sense" data-ms="Kebolehan Nyanyian & Maksud">Singability & Sense</h3>
+                <p class="lang" data-en="Adapting syllable counts and preserving core semantic meaning without literal phrase distortion." data-ms="Menyesuaikan kiraan suku kata dan memelihara maksud tersirat tanpa kerosakan terjemahan literal.">Adapting syllable counts and preserving core semantic meaning without literal phrase distortion.</p>
+            </div>
+            <div class="card reveal">
+                <span class="pillar-tag lang" data-en="Dimension 3 & 4" data-ms="Dimensi 3 & 4">Dimension 3 & 4</span>
+                <h3 class="lang" data-en="Naturalness & Rhythm" data-ms="Keaslian & Irama">Naturalness & Rhythm</h3>
+                <p class="lang" data-en="Enforcing idiomatic Standard Malaysian Malay phrasing and aligning phonetic stress patterns with musical beats." data-ms="Memastikan penggunaan frasa Bahasa Melayu Standard yang natural dan menyelaraskan tekanan suku kata dengan rentak lagu.">Enforcing idiomatic Standard Malaysian Malay phrasing and aligning phonetic stress patterns with musical beats.</p>
+            </div>
+            <div class="card reveal">
+                <span class="pillar-tag lang" data-en="Dimension 5" data-ms="Dimensi 5">Dimension 5</span>
+                <h3 class="lang" data-en="Rhyme Scheme" data-ms="Skema Rima">Rhyme Scheme</h3>
+                <p class="lang" data-en="Crafting poetic terminal and internal rhymes where possible without sacrificing singability." data-ms="Mengekalkan rima lirik di hujung ayat untuk memelihara nilai puitis tanpa merosakkan kebolehan nyanyian.">Crafting poetic terminal and internal rhymes where possible without sacrificing singability.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 2: Systems -->
+    <section id="systems" class="section-container" style="border-top: 1px solid var(--border);">
+        <div class="section-header reveal">
+            <span class="eyebrow lang" data-en="Technology" data-ms="Teknologi">Technology</span>
+            <h2 class="lang" data-en="System Architecture & AI Models" data-ms="Senibina Sistem & Model AI">System Architecture & AI Models</h2>
+            <p class="lang" data-en="Each module handles a specialized task to ensure end-to-end reliability." data-ms="Setiap komponen AI menguruskan tugas khusus untuk memastikan kelancaran proses.">Each module handles a specialized task to ensure end-to-end reliability.</p>
+        </div>
+
+        <div class="grid-3">
+            <div class="card reveal">
+                <div class="card-icon">🎙️</div>
+                <h3>HTDemucs</h3>
+                <p class="lang" data-en="Isolates lead vocals from heavy instrumental backgrounds, drastically reducing transcription errors." data-ms="Mengasingkan vokal utama dari muzik latar, secara drastik mengurangkan ralat transkripsi bunyi bising.">Isolates lead vocals from heavy instrumental backgrounds, drastically reducing transcription errors.</p>
+            </div>
+            <div class="card reveal">
+                <div class="card-icon">⚡</div>
+                <h3>Whisper Turbo</h3>
+                <p class="lang" data-en="OpenAI's multilingual ASR engine transcribes singing directly into timestamped subtitle cues." data-ms="Enjin pengecaman suara OpenAI mengekstrak audio nyanyian menjadi teks sarikata bertanda masa (timestamp).">OpenAI's multilingual ASR engine transcribes singing directly into timestamped subtitle cues.</p>
+            </div>
+            <div class="card reveal">
+                <div class="card-icon">🌐</div>
+                <h3>Gemini API</h3>
+                <p class="lang" data-en="Delivers contextual lyric adaptation with zero local GPU overhead." data-ms="Menghasilkan terjemahan lirik yang tepat dan sesuai dengan irama tanpa membebankan GPU tempatan.">Delivers contextual lyric adaptation with zero local GPU overhead.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 3: Workflow -->
+    <section id="workflow" class="section-container" style="border-top: 1px solid var(--border);">
+        <div class="section-header reveal">
+            <span class="eyebrow lang" data-en="Process" data-ms="Proses">Process</span>
+            <h2 class="lang" data-en="Operational Pipeline" data-ms="Aliran Kerja Sistem">Operational Pipeline</h2>
+        </div>
+
+        <div class="steps-container">
+            <div class="step-item reveal">
+                <div class="step-num">1</div>
+                <h3 class="lang" data-en="Media Ingestion" data-ms="Muat Naik Media">Media Ingestion</h3>
+                <p class="lang" data-en="User uploads audio/video or a YouTube URL." data-ms="Pengguna memuat naik fail atau memasukkan URL YouTube.">User uploads audio/video or a YouTube URL.</p>
+            </div>
+            <div class="step-item reveal">
+                <div class="step-num">2</div>
+                <h3 class="lang" data-en="Vocal Separation" data-ms="Pemisahan Audio">Vocal Separation</h3>
+                <p class="lang" data-en="HTDemucs extracts a clean vocal track." data-ms="HTDemucs menghasilkan trek vokal yang bersih.">HTDemucs extracts a clean vocal track.</p>
+            </div>
+            <div class="step-item reveal">
+                <div class="step-num">3</div>
+                <h3 class="lang" data-en="ASR Transcription" data-ms="Transkripsi Suara">ASR Transcription</h3>
+                <p class="lang" data-en="Whisper decodes vocals into exact VTT timestamps." data-ms="Whisper menukar audio menjadi sarikata berformat VTT.">Whisper decodes vocals into exact VTT timestamps.</p>
+            </div>
+            <div class="step-item reveal">
+                <div class="step-num">4</div>
+                <h3 class="lang" data-en="AI Translation" data-ms="Terjemahan AI">AI Translation</h3>
+                <p class="lang" data-en="Gemini applies Pentathlon rules to output Malay lyrics." data-ms="Gemini menerapkan teori Pentathlon untuk menghasilkan lirik Melayu.">Gemini applies Pentathlon rules to output Malay lyrics.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 4: Workspace -->
+    <section id="workspace" class="upload-section">
+        <div class="section-container">
+            <div class="section-header reveal">
+                <span class="eyebrow lang" data-en="Live Demo" data-ms="Demo Langsung">Live Demo</span>
+                <h2 class="lang" data-en="Interactive Demo System" data-ms="Sistem Prototaip Demo">Interactive Demo System</h2>
+            </div>
+
+            <div class="upload-container reveal">
+                <div class="tab-container">
+                    <div class="tab active lang" id="tab-file" onclick="switchTab('file')" data-en="Local Media File" data-ms="Fail Media Tempatan">Local Media File</div>
+                    <div class="tab lang" id="tab-yt" onclick="switchTab('yt')" data-en="YouTube URL" data-ms="Pautan YouTube">YouTube URL</div>
+                </div>
+
+                <form id="form-file" class="tab-content active" action="/upload" method="POST" enctype="multipart/form-data">
+                    <div class="upload-box" id="dropzone">
+                        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#a79bff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                        <label for="file" class="lang" data-en="Select Audio / Video File" data-ms="Pilih Fail Audio / Video">Select Audio / Video File</label>
+                        <input type="file" name="file" id="file" accept="audio/*, video/*" required>
+                        <div class="file-note lang" data-en="Supported formats: MP3, WAV, MP4. Max size: 50MB." data-ms="Format disokong: MP3, WAV, MP4. Saiz maksimum: 50MB.">Supported formats: MP3, WAV, MP4. Max size: 50MB.</div>
+                    </div>
+                    <button type="submit" class="btn-submit">
+                        <span class="spinner"></span>
+                        <span class="btnText lang" data-en="Initialize Processing Pipeline" data-ms="Mulakan Saluran Pemprosesan">Initialize Processing Pipeline</span>
+                    </button>
+                </form>
+
+                <form id="form-yt" class="tab-content" action="/youtube" method="POST">
+                    <div class="upload-box">
+                        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#ff6b81" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33 2.78 2.78 0 0 0 1.94 2c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.33 29 29 0 0 0-.46-5.33z"></path><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon></svg>
+                        <label for="youtube_url" class="lang" data-en="Paste YouTube Song Link" data-ms="Masukkan Pautan Lagu YouTube">Paste YouTube Song Link</label>
+                        <input type="url" name="youtube_url" id="youtube_url" placeholder="https://www.youtube.com/watch?v=..." required>
+                        <div class="file-note lang" data-en="Audio will be ingested and formatted automatically." data-ms="Audio akan dimuat turun dan diformat secara automatik.">Audio will be ingested and formatted automatically.</div>
+                    </div>
+                    <button type="submit" class="btn-submit">
+                        <span class="spinner"></span>
+                        <span class="btnText lang" data-en="Download & Process" data-ms="Muat Turun & Proses">Download & Process</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer>Sarikata.AI · FYP Research Prototype</footer>
+
+    <script>
+        let currentLang = 'en';
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ms' : 'en';
+            document.documentElement.lang = currentLang === 'en' ? 'en' : 'ms';
+            document.querySelectorAll('.lang').forEach(el => {
+                const t = el.getAttribute(`data-${currentLang}`);
+                if (t) el.textContent = t;
+            });
+        }
+
+        function switchTab(tabId) {
+            ['file', 'yt'].forEach(id => {
+                document.getElementById('tab-' + id).classList.toggle('active', id === tabId);
+                document.getElementById('form-' + id).classList.toggle('active', id === tabId);
+            });
+        }
+
+        async function submitJob(event, formId, url) {
+            event.preventDefault();
+            const form = document.getElementById(formId);
+            if (!form.checkValidity()) return form.reportValidity();
+
+            const btn = form.querySelector('.btn-submit');
+            const btnText = btn.querySelector('.btnText');
+            const formData = new FormData(form);
+
+            btn.classList.add('loading');
+            btn.disabled = true;
+            btn.style.opacity = '0.9';
+            btn.style.cursor = 'wait';
+            btnText.textContent = currentLang === 'en' ? 'Uploading...' : 'Memuat naik...';
+
+            try {
+                const response = await fetch(url, { method: 'POST', body: formData });
+                const data = await response.json();
+                if (data.job_id) {
+                    pollStatus(data.job_id, btnText, btn);
+                } else {
+                    throw new Error(data.error || "Failed to start processing job.");
+                }
+            } catch (err) {
+                btnText.textContent = 'Error: ' + err.message;
+                btn.classList.remove('loading');
+                btn.disabled = false;
+                btn.style.cursor = 'pointer';
+            }
+        }
+
+        async function pollStatus(jobId, textElement, btn) {
+            try {
+                const res = await fetch(`/status/${jobId}`);
+                const data = await res.json();
+
+                if (data.status === 'processing') {
+                    textElement.textContent = data.stage;
+                    setTimeout(() => pollStatus(jobId, textElement, btn), 1500);
+                } else if (data.status === 'complete') {
+                    textElement.textContent = currentLang === 'en' ? 'Complete! Loading Dashboard...' : 'Selesai! Membuka Papan Pemuka...';
+                    window.location.href = data.result_url;
+                } else {
+                    textElement.textContent = 'Error: ' + data.message;
+                    btn.classList.remove('loading');
+                    btn.disabled = false;
+                    btn.style.cursor = 'pointer';
+                }
+            } catch (err) {
+                textElement.textContent = currentLang === 'en' ? 'Connection lost.' : 'Sambungan terputus.';
+                btn.classList.remove('loading');
+                btn.disabled = false;
+                btn.style.cursor = 'pointer';
+            }
+        }
+
+        document.getElementById('form-file').addEventListener('submit', (e) => submitJob(e, 'form-file', '/upload'));
+        document.getElementById('form-yt').addEventListener('submit', (e) => submitJob(e, 'form-yt', '/youtube'));
+
+        // Animated hero waveform
+        (function () {
+            const wave = document.getElementById('wave');
+            for (let i = 0; i < 56; i++) {
+                const s = document.createElement('span');
+                const envelope = Math.sin((i / 55) * Math.PI);
+                s.style.maxHeight = (25 + envelope * 75) + '%';
+                s.style.animationDelay = (i * 0.07) + 's';
+                s.style.animationDuration = (0.9 + Math.random() * 0.8) + 's';
+                wave.appendChild(s);
+            }
+        })();
+
+        // Scroll reveal
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+        }, { threshold: 0.12 });
+        document.querySelectorAll('.reveal').forEach((el, i) => {
+            el.style.transitionDelay = ((i % 3) * 90) + 'ms';
+            io.observe(el);
+        });
+
+        // Card spotlight follows cursor
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const r = card.getBoundingClientRect();
+                card.style.setProperty('--x', (e.clientX - r.left) + 'px');
+                card.style.setProperty('--y', (e.clientY - r.top) + 'px');
+            });
+        });
+
+        // Drag & drop highlight
+        const dz = document.getElementById('dropzone');
+        ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, () => dz.classList.add('dragover')));
+        ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, () => dz.classList.remove('dragover')));
+    </script>
+</body>
+</html>
