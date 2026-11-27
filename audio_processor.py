@@ -34,17 +34,11 @@ def separate_vocals(input_filepath, output_dir):
         print(f"Demucs processing failed: {e}")
         return None
 
-def transcribe_audio(audio_path, output_dir, base_filename):
-    """
-    Uses Whisper to transcribe the isolated vocal track and generate SRT and VTT files.
-    """
-    print(f"Starting transcription for {audio_path}...")
+def transcribe_audio(audio_path, output_dir, base_filename, language=None):
+    print(f"Starting transcription for {audio_path} (Language: {language or 'auto'})...")
     
-    # Upgraded to turbo for high accuracy on vocals
     model = whisper.load_model("turbo") 
-    
-    # condition_on_previous_text=False prevents hallucinations and long 15-second blocks
-    result = model.transcribe(audio_path, condition_on_previous_text=False)
+    result = model.transcribe(audio_path, language=language, condition_on_previous_text=False)
     
     srt_writer = get_writer("srt", output_dir)
     srt_writer(result, audio_path, {"max_line_width": 47, "max_line_count": 2, "highlight_words": False})

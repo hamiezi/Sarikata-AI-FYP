@@ -145,6 +145,18 @@
         input[type="url"] { width: 100%; padding: 13px 16px; margin-top: 16px; background: rgba(0,0,0,.35); color: var(--text); border: 1px solid var(--border); border-radius: 10px; font-size: 14px; font-family: inherit; transition: .2s; }
         input[type="url"]::placeholder { color: #6d6c93; }
         input[type="url"]:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(124,108,255,.2); }
+
+        /* Translation Direction Dropdown */
+        .direction-group { margin-bottom: 18px; text-align: left; }
+        .direction-group label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+        .direction-select {
+            width: 100%; padding: 12px 14px; background: rgba(0,0,0,.35); color: var(--text);
+            border: 1px solid var(--border); border-radius: 10px; font-size: 14px; font-family: inherit;
+            cursor: pointer; transition: .2s;
+        }
+        .direction-select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(124,108,255,.2); }
+        .direction-select option { background: #0e0c28; color: var(--text); }
+
         .file-note { font-size: 13px; color: var(--muted); margin-top: 16px; }
 
         .btn-submit {
@@ -193,7 +205,7 @@
     <header class="hero">
         <span class="badge-proposal lang" data-en="FYP RESEARCH & PROTOTYPE" data-ms="PROTOTAIP PROJEK TAHUN AKHIR (FYP)">FYP RESEARCH & PROTOTYPE</span>
         <h1><span class="lang" data-en="Technology-Integrated Song Subtitle Generation and" data-ms="Sistem Penjanaan dan Penterjemahan Sarikata Lagu ">Technology-Integrated Song Subtitle Generation and</span> <span class="grad-text lang" data-en="Translation System" data-ms="Berintegrasikan Teknologi">Translation System</span></h1>
-        <p class="lang" data-en="An intelligent pipeline integrating source separation, high-accuracy automatic speech recognition, and constrained Large Language Model translation into Standard Malaysian Malay." data-ms="Sebuah sistem pintar yang mengintegrasikan pengasingan audio, pengecaman pertuturan automatik berketepatan tinggi, dan terjemahan Model Bahasa Besar terkawal ke dalam Bahasa Melayu Standard.">An intelligent pipeline integrating source separation, high-accuracy automatic speech recognition, and constrained Large Language Model translation into Standard Malaysian Malay.</p>
+        <p class="lang" data-en="An intelligent pipeline integrating source separation, high-accuracy automatic speech recognition, and constrained Large Language Model translation between English and Standard Malaysian Malay." data-ms="Sebuah sistem pintar yang mengintegrasikan pengasingan audio, pengecaman pertuturan automatik berketepatan tinggi, dan terjemahan Model Bahasa Besar terkawal antara Bahasa Inggeris dan Bahasa Melayu Standard.">An intelligent pipeline integrating source separation, high-accuracy automatic speech recognition, and constrained Large Language Model translation between English and Standard Malaysian Malay.</p>
         <div class="hero-actions">
             <a href="#workspace" class="btn-cta lang" data-en="Try Prototype Demo" data-ms="Cuba Demo Prototaip">Try Prototype Demo</a>
             <a href="#workflow" class="btn-ghost lang" data-en="See How It Works" data-ms="Lihat Cara Sistem Berfungsi">See How It Works</a>
@@ -211,7 +223,7 @@
 
         <div class="card feature-card reveal">
             <h3 class="lang" data-en="Peter Low’s Pentathlon Approach (2005)" data-ms="Pendekatan Pentathlon Peter Low (2005)">Peter Low’s Pentathlon Approach (2005)</h3>
-            <p class="lang" data-en="Direct word-for-word machine translation damages vocal delivery and rhythm. Our system conditions LLM inference using Low's five balance dimensions to maintain performance feasibility in the target language (Standard Malaysian Malay)." data-ms="Terjemahan mesin secara terus merosakkan penyampaian vokal dan irama. Sistem kami mengawal proses LLM menggunakan lima dimensi Peter Low bagi memastikan lirik terjemahan boleh dinyanyikan secara natural dalam Bahasa Melayu.">Direct word-for-word machine translation damages vocal delivery and rhythm. Our system conditions LLM inference using Low's five balance dimensions to maintain performance feasibility in the target language (Standard Malaysian Malay).</p>
+            <p class="lang" data-en="Direct word-for-word machine translation damages vocal delivery and rhythm. Our system conditions LLM inference using Low's five balance dimensions to maintain performance feasibility in both English and Standard Malaysian Malay." data-ms="Terjemahan mesin secara terus merosakkan penyampaian vokal dan irama. Sistem kami mengawal proses LLM menggunakan lima dimensi Peter Low bagi memastikan lirik terjemahan boleh dinyanyikan secara natural dalam Bahasa Melayu dan Bahasa Inggeris.">Direct word-for-word machine translation damages vocal delivery and rhythm. Our system conditions LLM inference using Low's five balance dimensions to maintain performance feasibility in both English and Standard Malaysian Malay.</p>
         </div>
 
         <div class="grid-3">
@@ -223,7 +235,7 @@
             <div class="card reveal">
                 <span class="pillar-tag lang" data-en="Dimension 3 & 4" data-ms="Dimensi 3 & 4">Dimension 3 & 4</span>
                 <h3 class="lang" data-en="Naturalness & Rhythm" data-ms="Keaslian & Irama">Naturalness & Rhythm</h3>
-                <p class="lang" data-en="Enforcing idiomatic Standard Malaysian Malay phrasing and aligning phonetic stress patterns with musical beats." data-ms="Memastikan penggunaan frasa Bahasa Melayu Standard yang natural dan menyelaraskan tekanan suku kata dengan rentak lagu.">Enforcing idiomatic Standard Malaysian Malay phrasing and aligning phonetic stress patterns with musical beats.</p>
+                <p class="lang" data-en="Enforcing idiomatic target language phrasing and aligning phonetic stress patterns with musical beats." data-ms="Memastikan penggunaan frasa bahasa sasaran yang natural dan menyelaraskan tekanan suku kata dengan rentak lagu.">Enforcing idiomatic target language phrasing and aligning phonetic stress patterns with musical beats.</p>
             </div>
             <div class="card reveal">
                 <span class="pillar-tag lang" data-en="Dimension 5" data-ms="Dimensi 5">Dimension 5</span>
@@ -286,7 +298,7 @@
             <div class="step-item reveal">
                 <div class="step-num">4</div>
                 <h3 class="lang" data-en="AI Translation" data-ms="Terjemahan AI">AI Translation</h3>
-                <p class="lang" data-en="Gemini applies Pentathlon rules to output Malay lyrics." data-ms="Gemini menerapkan teori Pentathlon untuk menghasilkan lirik Melayu.">Gemini applies Pentathlon rules to output Malay lyrics.</p>
+                <p class="lang" data-en="Gemini applies Pentathlon rules to output singable lyrics." data-ms="Gemini menerapkan teori Pentathlon untuk menghasilkan lirik terjemahan.">Gemini applies Pentathlon rules to output singable lyrics.</p>
             </div>
         </div>
     </section>
@@ -312,6 +324,15 @@
                         <input type="file" name="file" id="file" accept="audio/*, video/*" required>
                         <div class="file-note lang" data-en="Supported formats: MP3, WAV, MP4. Max size: 50MB." data-ms="Format disokong: MP3, WAV, MP4. Saiz maksimum: 50MB.">Supported formats: MP3, WAV, MP4. Max size: 50MB.</div>
                     </div>
+
+                    <div class="direction-group">
+                        <label for="dir-file" class="lang" data-en="Translation Direction" data-ms="Arah Terjemahan">Translation Direction</label>
+                        <select id="dir-file" name="direction" class="direction-select">
+                            <option value="en_to_ms">English → Bahasa Melayu (Standard)</option>
+                            <option value="ms_to_en">Bahasa Melayu → English</option>
+                        </select>
+                    </div>
+
                     <button type="submit" class="btn-submit">
                         <span class="spinner"></span>
                         <span class="btnText lang" data-en="Initialize Processing Pipeline" data-ms="Mulakan Saluran Pemprosesan">Initialize Processing Pipeline</span>
@@ -325,6 +346,15 @@
                         <input type="url" name="youtube_url" id="youtube_url" placeholder="https://www.youtube.com/watch?v=..." required>
                         <div class="file-note lang" data-en="Audio will be ingested and formatted automatically." data-ms="Audio akan dimuat turun dan diformat secara automatik.">Audio will be ingested and formatted automatically.</div>
                     </div>
+
+                    <div class="direction-group">
+                        <label for="dir-yt" class="lang" data-en="Translation Direction" data-ms="Arah Terjemahan">Translation Direction</label>
+                        <select id="dir-yt" name="direction" class="direction-select">
+                            <option value="en_to_ms">English → Bahasa Melayu (Standard)</option>
+                            <option value="ms_to_en">Bahasa Melayu → English</option>
+                        </select>
+                    </div>
+
                     <button type="submit" class="btn-submit">
                         <span class="spinner"></span>
                         <span class="btnText lang" data-en="Download & Process" data-ms="Muat Turun & Proses">Download & Process</span>

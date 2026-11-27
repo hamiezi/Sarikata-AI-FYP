@@ -6,8 +6,6 @@ from google import genai
 from google.genai import types
 
 load_dotenv()
-
-
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
 def parse_vtt(vtt_path):
@@ -27,38 +25,52 @@ def parse_vtt(vtt_path):
             cues.append({'timestamp': timestamp, 'text': text})
     return cues
 
-def translate_lyrics_gemini(cues, target_lang="Bahasa Melayu Malaysia (Standard)"):
+def translate_lyrics_gemini(cues, direction="en_to_ms"):
     lines = [f"{i+1}. {cue['text']}" for i, cue in enumerate(cues)]
     lyrics_block = "\n".join(lines)
 
-    system_instruction = (
-        "You are an expert song lyricist. Your target language is strictly Standard Malaysian Malay. "
-        "Do NOT use Indonesian vocabulary. Translate according to Peter Low's Pentathlon Approach: "
-        "1. Kebolehan nyanyian (matches vocal flow) "
-        "2. Kesetiaan makna (preserves emotional intent without changing the core subject) "
-        "3. Keaslian bahasa (natural Malaysian phrasing) "
-        "4. Irama dan ritma (matches syllable cadence) "
-        "5. Penyegerakan rima (preserves rhyme schemes where possible). "
-        "Strict Rule: Return ONLY the numbered translated lines matching the exact count. No other text."
-    )
+    if direction == "ms_to_en":
+        target_lang = "Natural, Poetic English"
+        system_instruction = (
+            "You are an expert song lyricist. Translate Malaysian Malay song lyrics into natural, singable English. "
+            "Preserve Malaysian cultural nuances and poetic metaphors. Translate according to Peter Low's Pentathlon Approach: "
+            "1. Singability (matches vocal flow and open vowels) "
+            "2. Sense (preserves emotional intent without distorting the core subject) "
+            "3. Naturalness (idiomatic, natural English phrasing) "
+            "4. Rhythm (matches syllable cadence and beat) "
+            "5. Rhyme (preserves rhyme schemes where possible). "
+            "Strict Rule: Return ONLY the numbered translated lines matching the exact count. No other text."
+        )
+    else:
+        target_lang = "Bahasa Melayu Malaysia (Standard)"
+        system_instruction = (
+            "You are an expert song lyricist. Your target language is strictly Standard Malaysian Malay. "
+            "Do NOT use Indonesian vocabulary. Translate according to Peter Low's Pentathlon Approach: "
+            "1. Kebolehan nyanyian (matches vocal flow) "
+            "2. Kesetiaan makna (preserves emotional intent without changing the core subject) "
+            "3. Keaslian bahasa (natural Malaysian phrasing) "
+            "4. Irama dan ritma (matches syllable cadence) "
+            "5. Penyegerakan rima (preserves rhyme schemes where possible). "
+            "Strict Rule: Return ONLY the numbered translated lines matching the exact count. No other text."
+        )
 
     prompt = f"Translate the following song lyric lines into {target_lang}. Keep the exact same line numbering (1, 2, 3...):\n\n{lyrics_block}"
 
     max_retries = 4
-    base_delay = 2 
-    
+    base_delay = 2
+
     for attempt in range(max_retries):
         try:
             response = client.models.generate_content(
-                model='gemini-3.5-flash-lite', 
+                model='gemini-3.5-flash-lite',
                 contents=prompt,
                 config=types.GenerateContentConfig(
                     system_instruction=system_instruction,
                     temperature=0.3
                 )
             )
-            break 
-            
+            break
+
         except Exception as e:
             error_msg = str(e)
             if "503" in error_msg or "UNAVAILABLE" in error_msg:
@@ -70,10 +82,10 @@ def translate_lyrics_gemini(cues, target_lang="Bahasa Melayu Malaysia (Standard)
                     print("❌ Max retries reached. The AI model is currently too busy.")
                     raise e
             else:
-                raise e 
+                raise e
 
     raw_output = response.text.strip()
-    
+
     translated_lines = {}
     for line in raw_output.split("\n"):
         match = re.match(r"^(\d+)[\.\)]\s*(.+)", line.strip())
@@ -98,16 +110,15 @@ def save_vtt(cues, output_path):
             f.write(f"{cue['timestamp']}\n{cue['text']}\n\n")
     return output_path
 
-def process_translation(original_vtt_path, output_dir, base_filename):
-    # Updated the print statement to match the actual model being used
-    print(f"Translating {original_vtt_path} using Gemini API (Gemini 3.5 Flash Lite)...")
+def process_translation(original_vtt_path, output_dir, base_filename, direction="en_to_ms"):
+    print(f"Translating {original_vtt_path} ({direction}) using Gemini 3.5 Flash Lite...")
     cues = parse_vtt(original_vtt_path)
-    
+
     if not cues:
         return None
 
-    translated_cues = translate_lyrics_gemini(cues)
+    translated_cues = translate_lyrics_gemini(cues, direction=direction)
     translated_vtt_path = os.path.join(output_dir, f"{base_filename}_translated.vtt")
     save_vtt(translated_cues, translated_vtt_path)
-    
+
     return translated_vtt_path

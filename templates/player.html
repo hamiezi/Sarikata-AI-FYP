@@ -140,14 +140,20 @@
                 <div class="eq" id="eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
                 <audio id="audio-player" controls class="media-player">
                     <source src="{{ url_for('serve_input', filename=filename) }}">
-                    <track id="track-orig" kind="subtitles" src="{{ url_for('serve_output', filename=base_filename ~ '.vtt') }}" srclang="en" label="Original" default>
-                    <track id="track-trans" kind="subtitles" src="{{ url_for('serve_output', filename=base_filename ~ '_translated.vtt') }}" srclang="ms" label="Melayu">
+                    <track id="track-orig" kind="subtitles"
+                           src="{{ url_for('serve_output', filename=base_filename ~ '.vtt') }}"
+                           srclang="{{ 'ms' if direction == 'ms_to_en' else 'en' }}"
+                           label="Original" default>
+                    <track id="track-trans" kind="subtitles"
+                           src="{{ url_for('serve_output', filename=base_filename ~ '_translated.vtt') }}"
+                           srclang="{{ 'en' if direction == 'ms_to_en' else 'ms' }}"
+                           label="Translated">
                 </audio>
             </div>
 
             <div class="lyric-screen" id="lyric-screen">
-                <div id="lyric-orig" class="lyric-orig">Awaiting playback...</div>
-                <div id="lyric-trans" class="lyric-trans">Menunggu main balik...</div>
+                <div id="lyric-orig" class="lyric-orig">{{ 'Menunggu main balik...' if direction == 'ms_to_en' else 'Awaiting playback...' }}</div>
+                <div id="lyric-trans" class="lyric-trans">{{ 'Awaiting playback...' if direction == 'ms_to_en' else 'Menunggu main balik...' }}</div>
             </div>
 
             <div class="card-header" style="margin-bottom: 14px;">
@@ -177,9 +183,10 @@
             <div class="sys-info">
                 <h3>Pipeline Engine</h3>
                 <ul class="sys-list">
+                    <li>Direction <span class="sys-val">{{ 'Malay → English' if direction == 'ms_to_en' else 'English → Malay' }}</span></li>
                     <li>Audio Separation <span class="sys-val">HTDemucs (Hybrid)</span></li>
                     <li>ASR Model <span class="sys-val">Whisper Turbo</span></li>
-                    <li>LLM Engine <span class="sys-val">Local Inference</span></li>
+                    <li>LLM Engine <span class="sys-val">Gemini 3.5 Flash Lite</span></li>
                 </ul>
 
                 <h3>Translation Framework</h3>
@@ -216,7 +223,7 @@
                 for (let i = 0; i < tracks.length; i++) {
                     tracks[i].mode = "hidden";
                     if (tracks[i].label === "Original") origTrack = tracks[i];
-                    if (tracks[i].label === "Melayu") transTrack = tracks[i];
+                    if (tracks[i].label === "Translated") transTrack = tracks[i];
                 }
 
                 if (origTrack) {
