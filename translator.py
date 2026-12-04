@@ -60,30 +60,40 @@ def translate_lyrics_gemini(cues, direction="en_to_ms"):
     base_delay = 2
 
     for attempt in range(max_retries):
+       models_to_try = [
+        'gemini-4-hydrogen',
+        'gemini-3.8-flash',
+        'gemini-3.5-flash-lite'
+    ]
+
+    response = None
+    last_error = None
+
+    for model_name in models_to_try:
         try:
+            print(f"Trying model: {model_name}...")
             response = client.models.generate_content(
-                model='gemini-3.5-flash-lite',
+                model=model_name,
                 contents=prompt,
                 config=types.GenerateContentConfig(
                     system_instruction=system_instruction,
                     temperature=0.3
                 )
             )
+            print(f"✅ Translation succeeded using {model_name}")
             break
-
+        
         except Exception as e:
             error_msg = str(e)
-            if "503" in error_msg or "UNAVAILABLE" in error_msg:
-                if attempt < max_retries - 1:
-                    sleep_time = base_delay * (2 ** attempt)
-                    print(f"⚠️ Google Server Busy (503). Retrying in {sleep_time} seconds... (Attempt {attempt + 1}/{max_retries})")
-                    time.sleep(sleep_time)
-                else:
-                    print("❌ Max retries reached. The AI model is currently too busy.")
-                    raise e
+            last_error = e
+            if "503" in error_msg or "UNAVAILABLE" in error_msg or "429" in error_msg or "RESOURCE_EXHAUSTED" in error_msg:
+                print(f"⚠️ {model_name} unavailable/limited. Switching to next model...")
+                continue
             else:
                 raise e
 
+    if response is None:
+        raise last_error
     raw_output = response.text.strip()
 
     translated_lines = {}
